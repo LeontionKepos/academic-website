@@ -1,0 +1,17 @@
+name: Validar sitio académico
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar rutas y generación bilingüe
+        run: python3 scripts/test_site_paths.py
