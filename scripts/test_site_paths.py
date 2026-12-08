@@ -2,6 +2,7 @@
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -88,9 +89,48 @@ assert build.safe_url('/uploads/%2e%2e/private.txt') == ''
 assert build.safe_url('javascript:alert(1)') == ''
 assert build.safe_url('https://example.org/paper') == 'https://example.org/paper'
 assert expected in build.viewer('es', pdf=expected)
+assert 'allow-same-origin' not in build.viewer('es', pdf=expected)
+assert build.safe_url('/uploads/test.html') == ''
+assert build.safe_url('/uploads/%252e%252e/private.pdf') == ''
 """
                 subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env, check=True)
 
+
+    def test_publication_boundary(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import build
+        old_public, old_dist = build.PUBLIC, build.DIST
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                build.PUBLIC = root / "public"
+                build.DIST = root / "dist"
+                build.PUBLIC.mkdir()
+                (build.PUBLIC / "favicon.svg").write_text("<svg/>")
+                (build.PUBLIC / "internal.txt").write_text("not published")
+                uploads = build.PUBLIC / "uploads"
+                uploads.mkdir()
+                (uploads / "example.pdf").write_bytes(b"%PDF-1.4")
+                build.DIST.mkdir()
+                (build.DIST / "stale.txt").write_text("not published")
+                build.main()
+                self.assertTrue((build.DIST / "uploads/example.pdf").is_file())
+                self.assertFalse((build.DIST / "internal.txt").exists())
+                self.assertFalse((build.DIST / "stale.txt").exists())
+                bad = uploads / "example.html"
+                bad.write_text("<html/>")
+                with self.assertRaisesRegex(ValueError, "Unsupported public upload type"):
+                    build.main()
+                bad.unlink()
+                (uploads / ".hidden.pdf").write_bytes(b"%PDF-1.4")
+                with self.assertRaisesRegex(ValueError, "Hidden upload"):
+                    build.main()
+                (uploads / ".hidden.pdf").unlink()
+                (uploads / "link.pdf").symlink_to(build.PUBLIC / "internal.txt")
+                with self.assertRaisesRegex(ValueError, "Symlinks"):
+                    build.main()
+        finally:
+            build.PUBLIC, build.DIST = old_public, old_dist
 
 if __name__ == "__main__":
     unittest.main()
