@@ -86,7 +86,9 @@ def safe_url(url):
     local = v[len(BASE_PATH):] if BASE_PATH and v.startswith(BASE_PATH + '/uploads/') else v
     if local.startswith('/uploads/'):
         decoded = unquote(urlparse(local).path)
-        if '..' in decoded or '\\' in decoded:return ''
+        if '..' in decoded or '\\' in decoded or '%' in decoded:return ''
+        if any(ord(ch) < 32 for ch in decoded):return ''
+        if Path(decoded).suffix.lower() not in {'.jpg','.jpeg','.png','.webp','.gif','.avif','.pdf'}:return ''
         return public_path(local)
     q=urlparse(v)
     return v if q.scheme in ('http','https') and q.netloc else ''
@@ -102,7 +104,7 @@ def viewer(lang,video='',pdf='',embed='',slides=''):
     t=TEXT[lang]; chunks=[]
     yt=youtube_url(video); tgt=safe_url(embed) or safe_url(pdf)
     if yt: chunks.append(f'<div class="embed-shell"><div class="embed-head">{t["video"]}</div><div class="embed-ratio"><iframe loading="lazy" src="{e(yt)}" title="{t["video"]}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div></div>')
-    if tgt: chunks.append(f'<div class="embed-shell"><div class="embed-head">{t["pdf"]}</div><div class="embed-pdf"><iframe loading="lazy" src="{e(tgt)}" title="{t["pdf"]}" referrerpolicy="no-referrer" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe></div><p class="embed-note">{t["noteEmbed"]}</p>{link(t["source"]+" ↗",tgt,"text-link",True)}</div>')
+    if tgt: chunks.append(f'<div class="embed-shell"><div class="embed-head">{t["pdf"]}</div><div class="embed-pdf"><iframe loading="lazy" src="{e(tgt)}" title="{t["pdf"]}" referrerpolicy="no-referrer" sandbox="allow-scripts"></iframe></div><p class="embed-note">{t["noteEmbed"]}</p>{link(t["source"]+" ↗",tgt,"text-link",True)}</div>')
     if safe_url(slides):chunks.append('<p class="more-link">'+link(t['slide']+' ↗',safe_url(slides),'',True)+'</p>')
     return ''.join(chunks)
 def nav(lang,page):
@@ -281,11 +283,27 @@ def write_legacy_publications_redirect(lang):
     )
 
 def main():
-    DIST.mkdir(parents=True,exist_ok=True)
-    for item in PUBLIC.iterdir():
-        target=DIST/item.name
-        if item.is_dir():shutil.copytree(item,target,dirs_exist_ok=True)
-        else:shutil.copy2(item,target)
+    # Publish only designated static assets. Reject symlinks and unsupported uploads.
+    if DIST.is_symlink(): raise ValueError('dist must not be a symlink')
+    if DIST.exists(): shutil.rmtree(DIST)
+    DIST.mkdir(parents=True)
+    favicon = PUBLIC/'favicon.svg'
+    if favicon.is_symlink() or not favicon.is_file(): raise ValueError('Invalid favicon')
+    shutil.copy2(favicon, DIST/'favicon.svg')
+    uploads = PUBLIC/'uploads'
+    if uploads.is_symlink(): raise ValueError('uploads must not be a symlink')
+    if uploads.exists():
+        allowed = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.pdf'}
+        for item in uploads.rglob('*'):
+            if item.is_symlink(): raise ValueError('Symlinks are not allowed in public uploads')
+            if any(part.startswith('.') for part in item.relative_to(uploads).parts):
+                raise ValueError('Hidden upload paths are not allowed')
+            if item.is_dir(): continue
+            if not item.is_file() or item.suffix.lower() not in allowed:
+                raise ValueError('Unsupported public upload type')
+            target = DIST/'uploads'/item.relative_to(uploads)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(item, target)
     (DIST/'assets').mkdir(exist_ok=True)
     shutil.copy2(ROOT/'src/styles/site.css', DIST/'assets/site.css')
     shutil.copy2(ROOT/'src/styles/site.js', DIST/'assets/site.js')
