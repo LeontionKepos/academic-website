@@ -1,0 +1,21 @@
+name: Validar sitio académico
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Revisar historial sin imprimir valores sensibles
+        run: python3 scripts/audit_history.py
+      - name: Verificar rutas y generación bilingüe
+        run: python3 scripts/test_site_paths.py

@@ -7,13 +7,16 @@ from __future__ import annotations
 import json, os, re, shutil
 from pathlib import Path
 from html import escape
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, unquote
 from datetime import datetime
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'src' / 'data'
 PUBLIC = ROOT / 'public'
 DIST = ROOT / 'dist'
+# SITE_URL is the complete public URL, including the project path (if any).
+SITE_URL = os.environ.get('SITE_URL', '').rstrip('/')
+BASE_PATH = urlparse(SITE_URL).path.rstrip('/') if SITE_URL else ''
 PROFILE = json.loads((DATA/'profile.json').read_text(encoding='utf-8'))
 LANGUAGES = json.loads((DATA/'languages.json').read_text(encoding='utf-8'))
 
@@ -70,14 +73,23 @@ PUBLABELS={'article':'articles','chapter':'chapters','edited_book':'edited','rev
 
 def e(v):return escape(str(v if v is not None else ''),quote=True)
 def langval(obj,stem,lang):return obj.get(f'{stem}_{lang}') or obj.get(f'{stem}_es') or ''
-def path(lang,section): return ('/en/' if lang=='en' else '/') + (SLUGS[lang][section]+'/' if SLUGS[lang][section] else '')
+def route(lang,section): return ('/en/' if lang=='en' else '/') + (SLUGS[lang][section]+'/' if SLUGS[lang][section] else '')
+def public_path(value): return BASE_PATH + value
+def path(lang,section): return public_path(route(lang,section))
 def link(text,url,css='',external=False):
     if not url:return ''
     return f'<a href="{e(url)}" class="{e(css)}"'+(' target="_blank" rel="noopener noreferrer"' if external else '')+f'>{e(text)}</a>'
 def safe_url(url):
     if not isinstance(url,str) or not url.strip():return ''
     v=url.strip()
-    if v.startswith('/uploads/') and '..' not in v:return v
+    # CMS stores root-relative uploads; accept already-prefixed URLs as well.
+    local = v[len(BASE_PATH):] if BASE_PATH and v.startswith(BASE_PATH + '/uploads/') else v
+    if local.startswith('/uploads/'):
+        decoded = unquote(urlparse(local).path)
+        if '..' in decoded or '\\' in decoded or '%' in decoded:return ''
+        if any(ord(ch) < 32 for ch in decoded):return ''
+        if Path(decoded).suffix.lower() not in {'.jpg','.jpeg','.png','.webp','.gif','.avif','.pdf'}:return ''
+        return public_path(local)
     q=urlparse(v)
     return v if q.scheme in ('http','https') and q.netloc else ''
 def youtube_url(url):
@@ -92,7 +104,7 @@ def viewer(lang,video='',pdf='',embed='',slides=''):
     t=TEXT[lang]; chunks=[]
     yt=youtube_url(video); tgt=safe_url(embed) or safe_url(pdf)
     if yt: chunks.append(f'<div class="embed-shell"><div class="embed-head">{t["video"]}</div><div class="embed-ratio"><iframe loading="lazy" src="{e(yt)}" title="{t["video"]}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div></div>')
-    if tgt: chunks.append(f'<div class="embed-shell"><div class="embed-head">{t["pdf"]}</div><div class="embed-pdf"><iframe loading="lazy" src="{e(tgt)}" title="{t["pdf"]}" referrerpolicy="no-referrer" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe></div><p class="embed-note">{t["noteEmbed"]}</p>{link(t["source"]+" ↗",tgt,"text-link",True)}</div>')
+    if tgt: chunks.append(f'<div class="embed-shell"><div class="embed-head">{t["pdf"]}</div><div class="embed-pdf"><iframe loading="lazy" src="{e(tgt)}" title="{t["pdf"]}" referrerpolicy="no-referrer" sandbox="allow-scripts"></iframe></div><p class="embed-note">{t["noteEmbed"]}</p>{link(t["source"]+" ↗",tgt,"text-link",True)}</div>')
     if safe_url(slides):chunks.append('<p class="more-link">'+link(t['slide']+' ↗',safe_url(slides),'',True)+'</p>')
     return ''.join(chunks)
 def nav(lang,page):
@@ -103,10 +115,9 @@ def nav(lang,page):
 def doc(lang,page,body):
     t=TEXT[lang];title=PROFILE['name'] if page=='home' else t[page]+' | '+PROFILE['name']
     desc=langval(PROFILE,'tagline',lang) if page=='home' else t.get('intro_'+page,t[page]);
-    site=os.environ.get('SITE_URL','').rstrip('/')
-    canonical=f'<link rel="canonical" href="{e(site+path(lang,page))}">' if site else ''
+    canonical=f'<link rel="canonical" href="{e(SITE_URL+route(lang,page))}">' if SITE_URL else ''
     footer=f'''<footer class="site-footer"><div class="container footer-inner"><div><strong>{e(PROFILE['name'])}</strong><p>{e(t['academic'])}</p></div><div><p>{e(t['titles'])}</p><small>{datetime.now().year} © {e(PROFILE['name'])}</small></div><a class="back-top" href="#main">{e(t['back'])} ↑</a></div></footer>'''
-    return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#002147"><meta name="description" content="{e(desc)}"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/assets/site.css"><link rel="alternate" hreflang="es" href="{path('es',page)}"><link rel="alternate" hreflang="en" href="{path('en',page)}">{canonical}<title>{e(title)}</title></head><body><a class="skip" href="#main">{'Saltar al contenido' if lang=='es' else 'Skip to content'}</a>{nav(lang,page)}<main id="main">{body}</main>{footer}<script src="/assets/site.js" defer></script></body></html>'''
+    return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#002147"><meta name="description" content="{e(desc)}"><link rel="icon" type="image/svg+xml" href="{e(public_path('/favicon.svg'))}"><link rel="stylesheet" href="{e(public_path('/assets/site.css'))}"><link rel="alternate" hreflang="es" href="{path('es',page)}"><link rel="alternate" hreflang="en" href="{path('en',page)}">{canonical}<title>{e(title)}</title></head><body><a class="skip" href="#main">{'Saltar al contenido' if lang=='es' else 'Skip to content'}</a>{nav(lang,page)}<main id="main">{body}</main>{footer}<script src="{e(public_path('/assets/site.js'))}" defer></script></body></html>'''
 
 def top(lang,page):
     t=TEXT[lang];desc=t.get('intro_'+page,'')
@@ -251,7 +262,7 @@ def page_content(lang,page):
     return top(lang,page)+f'<div class="container page-content">{inside}</div>'
 
 def write_page(lang,page):
-    dest=DIST/path(lang,page).lstrip('/')/'index.html'
+    dest=DIST/route(lang,page).lstrip('/')/'index.html'
     dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(doc(lang,page,page_content(lang,page)),encoding='utf-8')
     return dest
@@ -272,11 +283,27 @@ def write_legacy_publications_redirect(lang):
     )
 
 def main():
-    DIST.mkdir(parents=True,exist_ok=True)
-    for item in PUBLIC.iterdir():
-        target=DIST/item.name
-        if item.is_dir():shutil.copytree(item,target,dirs_exist_ok=True)
-        else:shutil.copy2(item,target)
+    # Publish only designated static assets. Reject symlinks and unsupported uploads.
+    if DIST.is_symlink(): raise ValueError('dist must not be a symlink')
+    if DIST.exists(): shutil.rmtree(DIST)
+    DIST.mkdir(parents=True)
+    favicon = PUBLIC/'favicon.svg'
+    if favicon.is_symlink() or not favicon.is_file(): raise ValueError('Invalid favicon')
+    shutil.copy2(favicon, DIST/'favicon.svg')
+    uploads = PUBLIC/'uploads'
+    if uploads.is_symlink(): raise ValueError('uploads must not be a symlink')
+    if uploads.exists():
+        allowed = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.pdf'}
+        for item in uploads.rglob('*'):
+            if item.is_symlink(): raise ValueError('Symlinks are not allowed in public uploads')
+            if any(part.startswith('.') for part in item.relative_to(uploads).parts):
+                raise ValueError('Hidden upload paths are not allowed')
+            if item.is_dir(): continue
+            if not item.is_file() or item.suffix.lower() not in allowed:
+                raise ValueError('Unsupported public upload type')
+            target = DIST/'uploads'/item.relative_to(uploads)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(item, target)
     (DIST/'assets').mkdir(exist_ok=True)
     shutil.copy2(ROOT/'src/styles/site.css', DIST/'assets/site.css')
     shutil.copy2(ROOT/'src/styles/site.js', DIST/'assets/site.js')
@@ -285,12 +312,11 @@ def main():
         for page in SECTIONS:
             written.append(write_page(lang,page))
         write_legacy_publications_redirect(lang)
-    site=os.environ.get('SITE_URL','').rstrip('/')
-    if site:
+    if SITE_URL:
         import xml.sax.saxutils as xml
-        items=''.join('<url><loc>'+xml.escape(site+path(l,p))+'</loc></url>' for l in ('es','en') for p in SECTIONS)
+        items=''.join('<url><loc>'+xml.escape(SITE_URL+route(l,p))+'</loc></url>' for l in ('es','en') for p in SECTIONS)
         (DIST/'sitemap.xml').write_text('<?xml version="1.0" encoding="utf-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+items+'</urlset>',encoding='utf-8')
-    (DIST/'robots.txt').write_text('User-agent: *\nAllow: /\n'+('Sitemap: '+site+'/sitemap.xml\n' if site else ''),encoding='utf-8')
+    (DIST/'robots.txt').write_text('User-agent: *\nAllow: /\n'+('Sitemap: '+SITE_URL+'/sitemap.xml\n' if SITE_URL else ''),encoding='utf-8')
     print(f"Sitio generado: {len(written)} páginas, {len(DB['publications'])} publicaciones, {len(DB['talks'])} ponencias, {len(DB['teaching'])} experiencias docentes.")
     print('Carpeta: '+str(DIST))
 
