@@ -85,6 +85,40 @@ content:
       - { name: embed_url, label: Enlace incrustable, type: string }
       - { name: featured, label: Destacar en inicio, type: boolean }
 
+  - name: tutorias
+    label: 03a Tutorías de tesis
+    type: collection
+    path: src/data/supervision
+    format: json
+    filename: "{primary}.json"
+    view: { primary: title, fields: [year, kind], sort: year, order: desc }
+    fields:
+      - { name: title, label: Título de trabajo o proyecto, type: string, required: true }
+      - { name: year, label: Año o período, type: string, required: true }
+      - { name: kind, label: Categoría, type: string }
+      - { name: description_es, label: Descripción ES, type: text }
+      - { name: description_en, label: Description EN, type: text }
+      - { name: url, label: Enlace, type: string }
+      - { name: pdf_url, label: Enlace a PDF, type: string }
+      - { name: embed_url, label: Enlace incrustable, type: string }
+
+  - name: gestion
+    label: 03b Coordinación y gestión
+    type: collection
+    path: src/data/management
+    format: json
+    filename: "{primary}.json"
+    view: { primary: title, fields: [year, kind], sort: year, order: desc }
+    fields:
+      - { name: title, label: Título de trabajo o proyecto, type: string, required: true }
+      - { name: year, label: Año o período, type: string, required: true }
+      - { name: kind, label: Categoría, type: string }
+      - { name: description_es, label: Descripción ES, type: text }
+      - { name: description_en, label: Description EN, type: text }
+      - { name: url, label: Enlace, type: string }
+      - { name: pdf_url, label: Enlace a PDF, type: string }
+      - { name: embed_url, label: Enlace incrustable, type: string }
+
   - name: docencia
     label: 04 Experiencia docente
     type: collection
