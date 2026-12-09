@@ -68,7 +68,7 @@ content:
       - { name: featured, label: Destacar en inicio, type: boolean }
 
   - name: investigacion
-    label: 03 Investigación y proyectos
+    label: 03 Proyectos de investigación financiados
     type: collection
     path: src/data/research
     format: json
