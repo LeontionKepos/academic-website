@@ -35,15 +35,15 @@ SLUGS={
 SECTIONS=['home','research','gallery','teaching','talks','education','recognitions','media','profile']
 TEXT={
 'es':{
-'home':'Inicio','research':'Investigación y publicaciones','researchSub':'Investigación y proyectos','publications':'Publicaciones','gallery':'Galería','teaching':'Docencia','talks':'Conferencias','education':'Formación','recognitions':'Becas y distinciones','media':'Recursos','profile':'Perfil y contacto',
+'home':'Inicio','research':'Publicaciones e investigación','researchSub':'Investigación y proyectos','supervision':'Tutorías de tesis','publications':'Publicaciones','gallery':'Galería','teaching':'Docencia','talks':'Conferencias','education':'Formación','recognitions':'Becas y distinciones','media':'Recursos','profile':'Perfil y contacto',
 'academic':'Perfil académico','explore':'Explorar trayectoria','cv':'Currículum','year':'Año','featuredR':'Investigación destacada','featuredP':'Publicaciones seleccionadas','all':'Ver todas','more':'Conocer más','records':'Trayectoria completa','complete':'Conocer el perfil completo','back':'Volver arriba','download':'Descargar CV en PDF','addCv':'Podrás incorporar tu CV PDF desde el editor visual.','photo':'Espacio para fotografía','bio':'Resumen biográfico pendiente de incorporar.','contactEmpty':'Puedes completar tu correo y perfiles académicos desde el editor visual.','about':'Resumen biográfico','contact':'Contacto','links':'Perfiles académicos','areas':'Áreas de competencia','languages':'Idiomas','pubTotal':'Publicaciones y colaboraciones','talkTotal':'Participaciones académicas','teachTotal':'Experiencias docentes','opening':'Doctora en Filosofía por la Pontificia Universidad Católica de Chile, con Distinción Máxima.',
 'articles':'Artículos en revistas especializadas','chapters':'Capítulos de libro','edited':'Libros coordinados','reviews':'Reseñas','columns':'Columnas en periódicos','lecturer':'Docencia','assistant':'Ayudantías','filter':'Buscar por título, año o referencia…','allKinds':'Todos los tipos','none':'No hay resultados para esa búsqueda.','presentation':'Ponencia','original':'Registro original del CV','open':'Abrir enlace','pdf':'Abrir PDF','doi':'Consultar DOI','viewHere':'Mostrar documento aquí','noteEmbed':'Algunos editores y plataformas no permiten incrustar sus páginas. Si el visor no carga, abre el enlace original.','source':'Abrir documento original','video':'Video de YouTube','slide':'Abrir presentación','mediaEmpty':'Esta sección está preparada para recibir videos, documentos PDF y presentaciones interactivas. Puedes agregarlos desde Pages CMS.','titles':'Los títulos de trabajos, publicaciones y ponencias se conservan en su idioma original.',
-'intro_research':'Proyectos de investigación, tesis doctoral, estancias académicas y publicaciones.',
+'intro_research':'Proyectos de investigación, tesis doctoral y estancias académicas.',
 'intro_publications':'Artículos, capítulos, coordinación editorial y colaboración en prensa.',
 'intro_gallery':'Portadas e imágenes de publicaciones. Selecciona una imagen para abrir la página donde puedes leer o adquirir la obra.',
 'galleryEmpty':'Próximamente encontrarás aquí imágenes de publicaciones y enlaces para leerlas o adquirirlas.',
 'galleryOpen':'Ver publicación','galleryRead':'Leer publicación','galleryBuy':'Comprar publicación',
-'intro_teaching':'Asignaturas dictadas y ayudantías en universidades.',
+'intro_teaching':'Asignaturas dictadas, ayudantías y tutorías de tesis en universidades.',
 'intro_talks':'Conferencias, ponencias, seminarios y actividades académicas.',
 'intro_education':'Estudios universitarios, diplomas y doctorado.',
 'intro_recognitions':'Becas, distinciones, premios, cargos y sociedades académicas.',
@@ -52,15 +52,15 @@ TEXT={
 'role_tesis':'Tesis doctoral','role_supervision':'Tutoría de tesis','role_estancia':'Estancia de investigación','role_archivo':'Investigación en archivos','role_edicion':'Edición','role_direccion':'Coordinación y gestión','role_beca':'Beca','role_premio':'Premio','role_membresia':'Asociación académica','role_financiamiento':'Financiamiento',
 },
 'en':{
-'home':'Home','research':'Research and publications','researchSub':'Research projects','publications':'Publications','gallery':'Gallery','teaching':'Teaching','talks':'Conferences','education':'Education','recognitions':'Awards and distinctions','media':'Resources','profile':'Profile and contact',
+'home':'Home','research':'Publications and research','researchSub':'Research projects','supervision':'Thesis supervision','publications':'Publications','gallery':'Gallery','teaching':'Teaching','talks':'Conferences','education':'Education','recognitions':'Awards and distinctions','media':'Resources','profile':'Profile and contact',
 'academic':'Academic profile','explore':'Explore academic work','cv':'Curriculum vitae','year':'Year','featuredR':'Selected research','featuredP':'Selected publications','all':'See all','more':'Explore more','records':'Full academic record','complete':'Explore my academic profile','back':'Back to top','download':'Download CV (PDF)','addCv':'You can upload your CV PDF through the visual editor.','photo':'Portrait placeholder','bio':'Biographical summary to be added.','contactEmpty':'You can add an email address and academic profiles in the visual editor.','about':'Biography','contact':'Contact','links':'Academic profiles','areas':'Areas of expertise','languages':'Languages','pubTotal':'Publications and contributions','talkTotal':'Academic event appearances','teachTotal':'Teaching appointments','opening':'PhD in Philosophy from Pontificia Universidad Católica de Chile, awarded the highest distinction.',
 'articles':'Journal articles','chapters':'Book chapters','edited':'Edited volumes','reviews':'Reviews','columns':'Newspaper columns','lecturer':'Lecturer positions','assistant':'Teaching assistantships','filter':'Search by title, year or reference…','allKinds':'All types','none':'No results match your search.','presentation':'Presentation','original':'Original CV entry','open':'Open link','pdf':'Open PDF','doi':'View DOI','viewHere':'View document here','noteEmbed':'Some publishers and platforms prevent their pages from being embedded. If the viewer does not load, open the original link.','source':'Open original document','video':'YouTube video','slide':'Open presentation','mediaEmpty':'This section is ready for videos, PDF documents and interactive presentations. Add them through Pages CMS.','titles':'The original titles of works, publications and presentations are preserved.',
-'intro_research':'Research projects, doctoral thesis, academic visits and publications.',
+'intro_research':'Research projects, doctoral thesis and academic visits.',
 'intro_publications':'Journal articles, book chapters, editorial coordination and newspaper writing.',
 'intro_gallery':'Covers and images of publications. Select an image to visit the page where you can read or purchase the work.',
 'galleryEmpty':'Images of publications and links to read or purchase them will be featured here.',
 'galleryOpen':'View publication','galleryRead':'Read publication','galleryBuy':'Buy publication',
-'intro_teaching':'University courses taught and teaching assistantships.',
+'intro_teaching':'University courses taught, teaching assistantships and thesis supervision.',
 'intro_talks':'Conferences, presentations, seminars and academic events.',
 'intro_education':'University degrees, postgraduate qualifications and doctoral education.',
 'intro_recognitions':'Scholarships, awards, academic leadership and learned societies.',
@@ -132,9 +132,9 @@ def home(lang):
     intro=langval(p,'bio',lang) or langval(p,'intro_note',lang)
     stats=[('publications','pubTotal'),('talks','talkTotal'),('teaching','teachTotal')]
     stat_html=''.join(f'<a class="stat" href="{path(lang,section)}"><strong>{len(DB[section])}</strong><span>{e(t[label])}</span><i aria-hidden="true">↗</i></a>' for section,label in stats)
-    research=''.join(f'''<article class="feature-card"><div class="card-top"><span>{e(x['year'])}</span><span>{e(t.get('role_'+str(x.get('kind')),x.get('kind')))}</span></div><h3>{e(x['title'])}</h3><p>{e(langval(x,'description',lang))}</p>{link(t['more']+' →',path(lang,'research')+'#proyectos','text-link')}</article>''' for x in DB['research'] if x.get('featured'))
+    research=''.join(f'''<article class="feature-card"><div class="card-top"><span>{e(x['year'])}</span><span>{e(t.get('role_'+str(x.get('kind')),x.get('kind')))}</span></div><h3>{e(x['title'])}</h3><p>{e(langval(x,'description',lang))}</p>{link(t['more']+' →',path(lang,'research')+'#proyectos','text-link')}</article>''' for x in DB['research'] if x.get('featured') and x.get('kind')!='supervision')
     pubs=''.join(article_feature(x,lang) for x in DB['publications'] if x.get('featured'))
-    return f'''<section class="hero"><div class="container hero-grid"><div class="hero-copy"><div class="eyebrow"><span class="small-line"></span>{e(t['academic'])}</div><h1>{e(p['name'])}</h1><p class="hero-degree">{e(langval(p,'degree',lang))}</p><p class="hero-fields">{e(langval(p,'tagline',lang))}</p><p class="hero-intro">{e(intro)}</p><div class="hero-actions"><a class="button primary" href="{path(lang,'research')}">{e(t['explore'])} →</a><a class="button secondary" href="{path(lang,'profile')}">{e(t['cv'])} →</a></div><p class="university-line"><span class="mini-rule"></span>{e(p['institution'])}</p></div><div class="portrait-wrap"><div class="portrait-frame">{portrait}</div><div class="portrait-caption">{e(langval(p,'location',lang) or t['academic'])}</div></div></div></section><div class="accent-divider"><div class="container"><span></span></div></div><section class="container section-padding"><div class="section-heading"><div><p class="kicker">{e(t['records'])}</p><h2>{e(t['academic'])}</h2></div><p>{e(t['opening'])}</p></div><div class="stats-grid">{stat_html}</div></section><section class="subtle-band"><div class="container section-padding"><div class="section-heading"><div><p class="kicker">{e(t['research'])}</p><h2>{e(t['featuredR'])}</h2></div>{link(t['all']+' →',path(lang,'research'),'arrow-link')}</div><div class="two-col-cards">{research}</div></div></section><section class="container section-padding"><div class="section-heading"><div><p class="kicker">{e(t['publications'])}</p><h2>{e(t['featuredP'])}</h2></div>{link(t['all']+' →',path(lang,'research')+'#publicaciones','arrow-link')}</div><div class="featured-pubs">{pubs}</div></section><section class="home-cta"><div class="container home-cta-inner"><div><p class="kicker">{e(t['records'])}</p><h2>{e(t['complete'])}</h2></div>{link(t['profile']+' →',path(lang,'profile'),'button light')}</div></section>'''
+    return f'''<section class="hero"><div class="container hero-grid"><div class="hero-copy"><div class="eyebrow"><span class="small-line"></span>{e(t['academic'])}</div><h1>{e(p['name'])}</h1><p class="hero-degree">{e(langval(p,'degree',lang))}</p><p class="hero-fields">{e(langval(p,'tagline',lang))}</p><p class="hero-intro">{e(intro)}</p><div class="hero-actions"><a class="button primary" href="{path(lang,'research')}">{e(t['explore'])} →</a><a class="button secondary" href="{path(lang,'profile')}">{e(t['cv'])} →</a></div><p class="university-line"><span class="mini-rule"></span>{e(p['institution'])}</p></div><div class="portrait-wrap"><div class="portrait-frame">{portrait}</div><div class="portrait-caption">{e(langval(p,'location',lang) or t['academic'])}</div></div></div></section><div class="accent-divider"><div class="container"><span></span></div></div><section class="container section-padding"><div class="section-heading"><div><p class="kicker">{e(t['records'])}</p><h2>{e(t['academic'])}</h2></div><p>{e(t['opening'])}</p></div><div class="stats-grid">{stat_html}</div></section><section class="container section-padding"><div class="section-heading"><div><p class="kicker">{e(t['publications'])}</p><h2>{e(t['featuredP'])}</h2></div>{link(t['all']+' →',path(lang,'research')+'#publicaciones','arrow-link')}</div><div class="featured-pubs">{pubs}</div></section><section class="subtle-band"><div class="container section-padding"><div class="section-heading"><div><p class="kicker">{e(t['research'])}</p><h2>{e(t['featuredR'])}</h2></div>{link(t['all']+' →',path(lang,'research'),'arrow-link')}</div><div class="two-col-cards">{research}</div></div></section><section class="home-cta"><div class="container home-cta-inner"><div><p class="kicker">{e(t['records'])}</p><h2>{e(t['complete'])}</h2></div>{link(t['profile']+' →',path(lang,'profile'),'button light')}</div></section>'''
 
 def pubs_page(lang):
     t=TEXT[lang]
@@ -190,7 +190,7 @@ def timeline(lang,page,items,teaching=False):
         record=e(description)
         exact=f'<details class="original-entry"><summary>{e(t["original"])}</summary><p>{e(x.get("description_es"))}</p></details>' if lang=='en' and x.get('description_es') and x.get('description_es')!=description else ''
         external=''.join(link(t[label]+' ↗',safe_url(x.get(field)),'',True) for field,label in [('url','open'),('pdf_url','pdf')] if safe_url(x.get(field)))
-        extra=viewer(lang,video=x.get('video_url'),pdf=x.get('pdf_url') if page=='talks' else '',embed=x.get('embed_url') if page=='research' else '',slides=x.get('slides_url')) if page in ('talks','research') else ''
+        extra=viewer(lang,video=x.get('video_url'),pdf=x.get('pdf_url') if page=='talks' else '',embed=x.get('embed_url') if page in ('research','supervision') else '',slides=x.get('slides_url')) if page in ('talks','research','supervision') else ''
         rows.append(f'<article class="timeline-item"><div class="timeline-year">{e(date)}</div><div class="timeline-body">{intro}<h2>{e(title)}</h2>{sub}{paper}<p>{record}</p>{exact}<div class="record-links">{external}</div>{extra}</div></article>')
     return '<div class="timeline-list">'+''.join(rows)+'</div>'
 
@@ -199,6 +199,9 @@ def teaching_page(lang):
     for kind,label in [('docencia','lecturer'),('ayudantia','assistant')]:
         filtered=[x for x in DB['teaching'] if x.get('kind')==kind]
         parts.append(f'<section class="record-section"><div class="group-heading"><h2>{e(t[label])}</h2><span>{len(filtered)}</span></div>'+timeline(lang,'teaching',filtered)+'</section>')
+    supervision=[x for x in DB['research'] if x.get('kind')=='supervision']
+    if supervision:
+        parts.append(f'<section class="record-section" id="tutorias"><div class="group-heading"><h2>{e(t["supervision"])}</h2><span>{len(supervision)}</span></div>'+timeline(lang,'supervision',supervision)+'</section>')
     return ''.join(parts)
 
 def media_page(lang):
@@ -229,27 +232,28 @@ def profile_page(lang):
     return details+f'<section class="record-section languages-section"><div class="group-heading"><h2>{e(t["languages"])}</h2></div><div class="language-table">{langs}</div></section><section class="profile-jump"><h2>{e(t["complete"])}</h2><div class="profile-jump-grid">{other}</div></section>'
 
 def research_and_publications_page(lang):
-    """One readable research section with the full bibliography below it.
+    """Full bibliography followed by research projects.
     The two sources of data remain independent for Pages CMS editing.
     """
     t=TEXT[lang]
     projects_title=t['researchSub']
     pubs_title=t['publications']
+    research=[x for x in DB['research'] if x.get('kind')!='supervision']
     jump=(f'<nav class="record-section" aria-label="{e(t["research"])}">'
-          f'<a class="button secondary" href="#proyectos">{e(projects_title)} ↓</a> '
-          f'<a class="button secondary" href="#publicaciones">{e(pubs_title)} ↓</a>'
+          f'<a class="button secondary" href="#publicaciones">{e(pubs_title)} ↓</a> '
+          f'<a class="button secondary" href="#proyectos">{e(projects_title)} ↓</a>'
           '</nav>')
     projects=(f'<section class="record-section" id="proyectos">'
-              f'<div class="group-heading"><h2>{e(projects_title)}</h2><span>{len(DB["research"])}</span></div>'
+              f'<div class="group-heading"><h2>{e(projects_title)}</h2><span>{len(research)}</span></div>'
               f'<p>{e(t["intro_research"])}</p>'
-              f'{timeline(lang,"research",DB["research"])}'
+              f'{timeline(lang,"research",research)}'
               '</section>')
     publications=(f'<section class="record-section" id="publicaciones">'
                   f'<div class="group-heading"><h2>{e(pubs_title)}</h2><span>{len(DB["publications"])}</span></div>'
                   f'<p>{e(t["intro_publications"])}</p>'
                   f'{pubs_page(lang)}'
                   '</section>')
-    return jump+projects+publications
+    return jump+publications+projects
 
 def page_content(lang,page):
     if page=='home':return home(lang)
