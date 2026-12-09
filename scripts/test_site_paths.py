@@ -49,7 +49,7 @@ class SitePaths(unittest.TestCase):
                 for filename in ("publicaciones/index.html", "en/publications/index.html"):
                     self.assertTrue((DIST / filename).is_file(), filename)
                 pages = sorted(DIST.rglob("index.html"))
-                self.assertGreaterEqual(len(pages), 22)
+                self.assertGreaterEqual(len(pages), 24)
                 for file in pages:
                     doc = Document(file)
                     for url in doc.urls + doc.refresh:
@@ -72,21 +72,34 @@ class SitePaths(unittest.TestCase):
                 self.assertEqual(home.canonicals, [site + "/"] if site else [])
                 if site:
                     locs = [x.text for x in ET.parse(DIST / "sitemap.xml").getroot().iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-                    self.assertEqual(len(locs), 20)
+                    self.assertEqual(len(locs), 22)
                     self.assertIn(site + "/", locs)
                     self.assertIn(site + "/en/", locs)
                     self.assertTrue(all(url.startswith(site + "/") for url in locs))
                     self.assertIn("Sitemap: " + site + "/sitemap.xml", (DIST / "robots.txt").read_text())
-                for lang, research_slug, teaching_slug, management_slug in (
-                    ("", "investigacion", "docencia", "coordinacion-y-gestion"),
-                    ("en/", "research", "teaching", "coordination-and-management"),
+                for lang, pubs_slug, research_slug, old_slug, teaching_slug, management_slug in (
+                    ("", "publicaciones", "proyectos-de-investigacion-financiados", "investigacion", "docencia", "coordinacion-y-gestion"),
+                    ("en/", "publications", "funded-research-projects", "research", "teaching", "coordination-and-management"),
                 ):
                     home_html = (DIST / lang / "index.html").read_text(encoding="utf-8")
                     self.assertLess(home_html.index('class="featured-pubs"'), home_html.index('class="two-col-cards"'))
+                    pubs_html = (DIST / lang / pubs_slug / "index.html").read_text(encoding="utf-8")
                     research_html = (DIST / lang / research_slug / "index.html").read_text(encoding="utf-8")
-                    self.assertLess(research_html.index('id="publicaciones"'), research_html.index('id="proyectos"'))
                     teaching_html = (DIST / lang / teaching_slug / "index.html").read_text(encoding="utf-8")
                     management_html = (DIST / lang / management_slug / "index.html").read_text(encoding="utf-8")
+                    self.assertEqual(pubs_html.count('class="publication-record"'), 16)
+                    self.assertEqual(research_html.count('class="timeline-item"'), 2)
+                    self.assertNotIn('class="timeline-item"', pubs_html)
+                    self.assertNotIn('class="publication-record"', research_html)
+                    for title in ("Placer y comunidad.", "Estadía de investigación en la Università di Pisa"):
+                        self.assertIn(title, research_html)
+                        self.assertNotIn(title, pubs_html)
+                    for title in ("Revista Yachay, número 72", "50 años del Instituto de Estudios Superiores en Teología"):
+                        self.assertNotIn(title, research_html)
+                        self.assertNotIn(title, pubs_html)
+                        self.assertNotIn(title, home_html)
+                    redirect = Document(DIST / lang / old_slug / "index.html")
+                    self.assertEqual(redirect.refresh, [prefix + "/" + lang + pubs_slug + "/"])
                     for title in ("Justicia y ecología profunda", "El mal que el hombre elige libremente"):
                         self.assertNotIn(title, research_html)
                         self.assertIn(title, teaching_html)
