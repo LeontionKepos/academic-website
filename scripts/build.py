@@ -249,7 +249,7 @@ def write_page(lang,page):
 
 def write_legacy_research_redirect(lang):
     legacy = ('/en/research/' if lang=='en' else '/investigacion/')
-    url = path(lang,'research') + '#publicaciones'
+    url = path(lang,'publications')
     dest = DIST / legacy.lstrip('/') / 'index.html'
     dest.parent.mkdir(parents=True,exist_ok=True)
     title = TEXT[lang]['publications']
